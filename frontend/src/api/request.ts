@@ -1,4 +1,5 @@
 import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
+import { getToken, clearAuth } from '../utils/authStorage';
 
 /**
  * 后端统一响应结构
@@ -14,6 +15,14 @@ const baseURL = import.meta.env.PROD ? '' : 'http://localhost:8080';
 const instance: AxiosInstance = axios.create({
   baseURL,
   timeout: 60000,
+});
+
+instance.interceptors.request.use((config) => {
+  const token = getToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
 });
 
 /**
@@ -33,6 +42,9 @@ instance.interceptors.response.use(
         // 成功：返回 data
         response.data = result.data;
         return response;
+      }
+      if (result.code === 401) {
+        clearAuth();
       }
       // 失败：直接抛出 message
       return Promise.reject(new Error(result.message || '请求失败'));

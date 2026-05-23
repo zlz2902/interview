@@ -6,6 +6,7 @@ import interview.guide.infrastructure.file.FileHashService;
 import interview.guide.infrastructure.mapper.ResumeMapper;
 import interview.guide.modules.interview.model.ResumeAnalysisResponse;
 import interview.guide.modules.resume.model.ResumeAnalysisEntity;
+import interview.guide.modules.auth.security.SecurityUtils;
 import interview.guide.modules.resume.model.ResumeEntity;
 import interview.guide.modules.resume.repository.ResumeAnalysisRepository;
 import interview.guide.modules.resume.repository.ResumeRepository;
@@ -45,7 +46,8 @@ public class ResumePersistenceService {
     public Optional<ResumeEntity> findExistingResume(MultipartFile file) {
         try {
             String fileHash = fileHashService.calculateHash(file);
-            Optional<ResumeEntity> existing = resumeRepository.findByFileHash(fileHash);
+            Long userId = SecurityUtils.getCurrentUserId();
+            Optional<ResumeEntity> existing = resumeRepository.findByFileHashAndUserId(fileHash, userId);
             
             if (existing.isPresent()) {
                 log.info("检测到重复简历: hash={}", fileHash);
@@ -71,6 +73,7 @@ public class ResumePersistenceService {
             String fileHash = fileHashService.calculateHash(file);
             
             ResumeEntity resume = new ResumeEntity();
+            resume.setUserId(SecurityUtils.getCurrentUserId());
             resume.setFileHash(fileHash);
             resume.setOriginalFilename(file.getOriginalFilename());
             resume.setFileSize(file.getSize());
@@ -132,7 +135,7 @@ public class ResumePersistenceService {
      * 获取所有简历列表
      */
     public List<ResumeEntity> findAllResumes() {
-        return resumeRepository.findAll();
+        return resumeRepository.findByUserIdOrderByUploadedAtDesc(SecurityUtils.getCurrentUserId());
     }
     
     /**
@@ -177,7 +180,13 @@ public class ResumePersistenceService {
      * 根据ID获取简历
      */
     public Optional<ResumeEntity> findById(Long id) {
-        return resumeRepository.findById(id);
+        return resumeRepository.findById(id)
+            .filter(resume -> resume.getUserId().equals(SecurityUtils.getCurrentUserId()));
+    }
+
+    public ResumeEntity requireById(Long id) {
+        return findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.RESUME_NOT_FOUND));
     }
     
     /**
@@ -187,7 +196,7 @@ public class ResumePersistenceService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteResume(Long id) {
         Optional<ResumeEntity> resumeOpt = resumeRepository.findById(id);
-        if (resumeOpt.isEmpty()) {
+        if (resumeOpt.isEmpty() || !resumeOpt.get().getUserId().equals(SecurityUtils.getCurrentUserId())) {
             throw new BusinessException(ErrorCode.RESUME_NOT_FOUND);
         }
         

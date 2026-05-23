@@ -59,6 +59,21 @@ public interface InterviewSessionRepository extends JpaRepository<InterviewSessi
         List<SessionStatus> statuses
     );
 
+    List<InterviewSessionEntity> findAllByUserIdOrderByCreatedAtDesc(Long userId);
+
+    Optional<InterviewSessionEntity> findBySessionIdAndUserId(String sessionId, Long userId);
+
+    List<InterviewSessionEntity> findTop10ByUserIdAndSkillIdOrderByCreatedAtDesc(Long userId, String skillId);
+
+    List<InterviewSessionEntity> findTop10ByUserIdAndResumeIdAndSkillIdOrderByCreatedAtDesc(
+        Long userId, Long resumeId, String skillId);
+
+    Optional<InterviewSessionEntity> findFirstByUserIdAndResumeIdAndStatusInOrderByCreatedAtDesc(
+        Long userId,
+        Long resumeId,
+        List<SessionStatus> statuses
+    );
+
     /**
      * 查找所有面试会话（按创建时间倒序）
      */

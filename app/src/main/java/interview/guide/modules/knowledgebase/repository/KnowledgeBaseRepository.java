@@ -20,23 +20,15 @@ public interface KnowledgeBaseRepository extends JpaRepository<KnowledgeBaseEnti
     /**
      * 根据文件哈希查找知识库（用于去重）
      */
-    Optional<KnowledgeBaseEntity> findByFileHash(String fileHash);
+    Optional<KnowledgeBaseEntity> findByFileHashAndUserId(String fileHash, Long userId);
 
-    /**
-     * 检查文件哈希是否存在
-     */
-    boolean existsByFileHash(String fileHash);
+    List<KnowledgeBaseEntity> findByUserIdOrderByUploadedAtDesc(Long userId);
 
-    /**
-     * 按上传时间倒序查找所有知识库
-     */
-    List<KnowledgeBaseEntity> findAllByOrderByUploadedAtDesc();
+    List<KnowledgeBaseEntity> findByUserIdAndVectorStatusOrderByUploadedAtDesc(
+        Long userId, VectorStatus vectorStatus);
 
-    /**
-     * 获取所有不同的分类
-     */
-    @Query("SELECT DISTINCT k.category FROM KnowledgeBaseEntity k WHERE k.category IS NOT NULL ORDER BY k.category")
-    List<String> findAllCategories();
+    @Query("SELECT DISTINCT k.category FROM KnowledgeBaseEntity k WHERE k.userId = :userId AND k.category IS NOT NULL ORDER BY k.category")
+    List<String> findAllCategoriesByUserId(@Param("userId") Long userId);
 
     /**
      * 根据分类查找知识库

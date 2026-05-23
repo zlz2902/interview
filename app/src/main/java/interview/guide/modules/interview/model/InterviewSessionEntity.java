@@ -23,6 +23,10 @@ public class InterviewSessionEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
+    // 所属用户
+    @Column(nullable = false)
+    private Long userId;
+
     // 会话ID (UUID)
     @Column(nullable = false, unique = true, length = 36)
     private String sessionId;
@@ -129,6 +133,14 @@ public class InterviewSessionEntity {
     
     public void setSessionId(String sessionId) {
         this.sessionId = sessionId;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
     }
     
     public Long getResumeId() {

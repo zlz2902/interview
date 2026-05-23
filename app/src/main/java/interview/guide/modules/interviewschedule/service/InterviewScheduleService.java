@@ -2,6 +2,7 @@ package interview.guide.modules.interviewschedule.service;
 
 import interview.guide.common.exception.BusinessException;
 import interview.guide.common.exception.ErrorCode;
+import interview.guide.modules.auth.security.SecurityUtils;
 import interview.guide.modules.interviewschedule.model.CreateInterviewRequest;
 import interview.guide.modules.interviewschedule.model.InterviewScheduleDTO;
 import interview.guide.modules.interviewschedule.model.InterviewScheduleEntity;
@@ -30,6 +31,7 @@ public class InterviewScheduleService {
     @Transactional
     public InterviewScheduleDTO create(CreateInterviewRequest request) {
         InterviewScheduleEntity entity = new InterviewScheduleEntity();
+        entity.setUserId(SecurityUtils.getCurrentUserId());
         BeanUtils.copyProperties(request, entity);
         entity.setStatus(InterviewStatus.PENDING);
 
@@ -56,14 +58,16 @@ public class InterviewScheduleService {
     }
 
     public List<InterviewScheduleDTO> getAll(String status, LocalDateTime start, LocalDateTime end) {
+        Long userId = SecurityUtils.getCurrentUserId();
         List<InterviewScheduleEntity> entities;
 
         if (start != null && end != null) {
-            entities = repository.findByInterviewTimeBetween(start, end);
+            entities = repository.findByUserIdAndInterviewTimeBetween(userId, start, end);
         } else if (status != null) {
-            entities = repository.findByStatus(InterviewStatus.valueOf(status));
+            entities = repository.findByUserIdAndStatusOrderByInterviewTimeDesc(
+                userId, InterviewStatus.valueOf(status));
         } else {
-            entities = repository.findAll();
+            entities = repository.findByUserIdOrderByInterviewTimeDesc(userId);
         }
 
         return entities.stream()
@@ -77,6 +81,7 @@ public class InterviewScheduleService {
 
     private InterviewScheduleEntity getByIdOrThrow(Long id) {
         return repository.findById(id)
+            .filter(entity -> entity.getUserId().equals(SecurityUtils.getCurrentUserId()))
             .orElseThrow(() -> new BusinessException(ErrorCode.INTERVIEW_SCHEDULE_NOT_FOUND, "面试日程不存在: " + id));
     }
 

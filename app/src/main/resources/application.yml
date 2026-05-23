@@ -37,17 +37,16 @@ spring:
     virtual:
       enabled: true
 
-  # PostgreSQL数据库配置
+  # PostgreSQL数据库配置（主机/库名/账号与 .env 或 DataGrip 连接一致）
   datasource:
-    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:interview_guide}
+    url: jdbc:postgresql://${POSTGRES_HOST:192.168.100.128}:${POSTGRES_PORT:5432}/${POSTGRES_DB:interview_guide}
     username: ${POSTGRES_USER:postgres}
-    # 与根目录 docker-compose.yml 中 postgres 服务默认一致（本地只起依赖容器 + bootRun 时无需改）
-    password: ${POSTGRES_PASSWORD:password}
+    password: ${POSTGRES_PASSWORD:123456}
     driver-class-name: org.postgresql.Driver
 
   jpa:
     hibernate:
-      ddl-auto: update #首次启动用 create，表创建成功后，改回 update
+      ddl-auto: create #首次启动用 create，表创建成功后，改回 update
     show-sql: false
     properties:
       hibernate:
@@ -59,6 +58,18 @@ spring:
       enabled: true
       max-file-size: 50MB  # 支持知识库上传（简历限制在业务层检查）
       max-request-size: 50MB
+
+  mail:
+    host: ${MAIL_HOST:smtp.qq.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
   
 
   # Redisson配置 (使用 spring.redis.redisson，参考官方文档)
@@ -66,7 +77,7 @@ spring:
     redisson:
       config: |
         singleServerConfig:
-          address: "redis://${REDIS_HOST:localhost}:${REDIS_PORT:6379}"
+          address: "redis://${REDIS_HOST:192.168.100.128}:${REDIS_PORT:6379}"
           database: 0
           connectionMinimumIdleSize: 10
           connectionPoolSize: 64
@@ -183,14 +194,28 @@ app:
   # RustFS (S3兼容) 存储配置
   storage:
     endpoint: ${APP_STORAGE_ENDPOINT:http://localhost:9000}
-    access-key: ${APP_STORAGE_ACCESS_KEY:minioadmin}
-    secret-key: ${APP_STORAGE_SECRET_KEY:minioadmin}
+    access-key: ${APP_STORAGE_ACCESS_KEY:bL7EHd6UULiJJtaFWIAQ}
+    secret-key: ${APP_STORAGE_SECRET_KEY:B8vNONZpX24gbYNGRzLpU5YW9i8trRiAgVIMZ9Fp}
     bucket: ${APP_STORAGE_BUCKET:interview-guide}
     region: ${APP_STORAGE_REGION:us-east-1}
   
   # CORS配置 - React前端
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:5174,http://localhost:80}
+
+  # JWT 认证与邮箱验证码
+  auth:
+    jwt:
+      secret: ${JWT_SECRET:interview-guide-dev-secret-change-in-production-32chars}
+      expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+    verification-code:
+      length: 6
+      ttl-minutes: 5
+      send-interval-seconds: 60
+      max-send-per-hour-per-ip: 10
+    mail:
+      enabled: ${APP_AUTH_MAIL_ENABLED:true}
+      from: ${APP_AUTH_MAIL_FROM:${MAIL_USERNAME:noreply@interview-guide.local}}
 
   # Voice interview configuration
   voice-interview:

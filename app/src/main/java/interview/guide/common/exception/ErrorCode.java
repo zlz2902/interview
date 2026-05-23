@@ -79,7 +79,15 @@ public enum ErrorCode {
     MODULE_NOT_FOUND(11008, "模块不存在"),
     VOICE_CONFIG_READ_FAILED(11009, "读取语音服务配置失败"),
     VOICE_CONFIG_WRITE_FAILED(11010, "写入语音服务配置失败"),
-    VOICE_CONFIG_TEST_FAILED(11011, "语音服务连通性测试失败");
+    VOICE_CONFIG_TEST_FAILED(11011, "语音服务连通性测试失败"),
+
+    // ========== 认证模块错误 12xxx ==========
+    EMAIL_ALREADY_REGISTERED(12001, "该邮箱已注册"),
+    VERIFICATION_CODE_INVALID(12002, "验证码错误或已失效"),
+    VERIFICATION_CODE_SEND_TOO_FREQUENT(12003, "验证码发送过于频繁，请稍后再试"),
+    LOGIN_FAILED(12004, "邮箱或密码错误"),
+    EMAIL_SEND_FAILED(12005, "验证码邮件发送失败，请稍后重试"),
+    AUTH_TOKEN_INVALID(12006, "登录已失效，请重新登录");
 
     private final Integer code;
     private final String message;
